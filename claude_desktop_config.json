@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "aws-analyzer": {
+      "command": "/Users/adityai/aiWorkspace/aws-analysis-mcp-server/.venv/bin/python",
+      "args": ["/Users/adityai/aiWorkspace/aws-analysis-mcp-server/aws_analyzer.py"],
+      "env": {
+        "AWS_REGION": "us-west-1",
+        "AWS_DEFAULT_REGION": "us-west-1",
+        "AWS_PROFILE": "default"
+      }
+    }
+  }
+}
