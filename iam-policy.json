@@ -14,7 +14,7 @@
         "rds:DescribeDBClusters",
         "s3:ListAllMyBuckets",
         "s3:GetBucketLocation",
-        "s3:GetBucketEncryption",
+        "s3:GetEncryptionConfiguration",
         "s3:GetBucketAcl",
         "s3:GetBucketPublicAccessBlock",
         "ecs:ListClusters",
@@ -34,10 +34,9 @@
         "elasticache:DescribeReplicationGroups",
         "es:ListDomainNames",
         "es:DescribeElasticsearchDomains",
-        "opensearch:ListDomainNames",
-        "opensearch:DescribeDomains",
+
         "elasticloadbalancing:DescribeLoadBalancers",
-        "elbv2:DescribeLoadBalancers",
+
         "route53:ListHostedZones",
         "route53:GetHostedZone",
         "iam:ListUsers",
@@ -51,7 +50,7 @@
         "iam:GetPolicy",
         "ce:GetCostAndUsage",
         "ce:GetDimensionValues",
-        "ce:GetUsageReport",
+
         "ce:ListCostCategoryDefinitions",
         "sts:GetCallerIdentity",
         "cloudwatch:GetMetricStatistics",
