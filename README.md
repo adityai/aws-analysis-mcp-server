@@ -12,13 +12,49 @@ A comprehensive Model Context Protocol (MCP) server that provides AWS resource a
 
 ## Prerequisites
 
-- Python 3.8+
-- AWS CLI configured with appropriate credentials
+- Docker OR Python 3.8+
+- AWS credentials for the MCP server IAM user (see `iam-policy.json` and `setup-iam-user.md`)
 - Claude Desktop application OR GitHub Copilot
 
 ## Installation
 
-### 1. Clone and Setup
+### Option A: Docker (Recommended)
+
+#### 1. Clone the Repository
+```bash
+git clone https://github.com/your-repo/aws-analysis-mcp-server.git
+cd aws-analysis-mcp-server
+```
+
+#### 2. Build the Docker Image
+```bash
+docker build -t aws-mcp-server .
+```
+
+#### 3. Run the Container
+Pass AWS credentials as environment variables:
+```bash
+docker run --rm -i \
+  -e AWS_ACCESS_KEY_ID=your_access_key \
+  -e AWS_SECRET_ACCESS_KEY=your_secret_key \
+  -e AWS_DEFAULT_REGION=us-east-1 \
+  aws-mcp-server
+```
+
+Or mount your local AWS credentials file:
+```bash
+docker run --rm -i \
+  -v ~/.aws:/root/.aws:ro \
+  -e AWS_PROFILE=default \
+  -e AWS_DEFAULT_REGION=us-east-1 \
+  aws-mcp-server
+```
+
+> **Note:** The `-i` flag is required — the MCP server communicates over stdio.
+
+### Option B: Local Python
+
+#### 1. Clone and Setup
 ```bash
 git clone https://github.com/your-repo/aws-analysis-mcp-server.git
 cd aws-analysis-mcp-server
@@ -31,7 +67,7 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Configure AWS Credentials
+#### 2. Configure AWS Credentials
 
 **Option 1: AWS CLI**
 ```bash
@@ -50,7 +86,7 @@ export AWS_DEFAULT_REGION=us-east-1
 export AWS_PROFILE=your-profile-name
 ```
 
-### 3. Test Installation
+#### 3. Test Installation
 ```bash
 python test_analyzer.py
 ```
@@ -65,20 +101,45 @@ python test_analyzer.py
    - **Linux**: `~/.config/Claude/claude_desktop_config.json`
 
 2. **Add MCP server configuration:**
-```json
-{
-  "mcpServers": {
-    "aws-resource-analyzer": {
-      "command": "python",
-      "args": ["/absolute/path/to/aws-analysis-mcp-server/aws_analyzer.py"],
-      "env": {
-        "AWS_DEFAULT_REGION": "us-east-1",
-        "AWS_PROFILE": "default"
-      }
-    }
-  }
-}
-```
+
+   **Using Docker:**
+   ```json
+   {
+     "mcpServers": {
+       "aws-resource-analyzer": {
+         "command": "docker",
+         "args": [
+           "run", "--rm", "-i",
+           "-e", "AWS_ACCESS_KEY_ID",
+           "-e", "AWS_SECRET_ACCESS_KEY",
+           "-e", "AWS_DEFAULT_REGION",
+           "aws-mcp-server"
+         ],
+         "env": {
+           "AWS_ACCESS_KEY_ID": "your_access_key",
+           "AWS_SECRET_ACCESS_KEY": "your_secret_key",
+           "AWS_DEFAULT_REGION": "us-east-1"
+         }
+       }
+     }
+   }
+   ```
+
+   **Using local Python:**
+   ```json
+   {
+     "mcpServers": {
+       "aws-resource-analyzer": {
+         "command": "python",
+         "args": ["/absolute/path/to/aws-analysis-mcp-server/aws_analyzer.py"],
+         "env": {
+           "AWS_DEFAULT_REGION": "us-east-1",
+           "AWS_PROFILE": "default"
+         }
+       }
+     }
+   }
+   ```
 
 3. **Restart Claude Desktop**
 
@@ -92,20 +153,45 @@ code --install-extension modelcontextprotocol.mcp
 ```
 
 2. **Configure VS Code settings.json:**
-```json
-{
-  "mcp.servers": {
-    "aws-resource-analyzer": {
-      "command": "python",
-      "args": ["/absolute/path/to/aws-analysis-mcp-server/aws_analyzer.py"],
-      "env": {
-        "AWS_DEFAULT_REGION": "us-east-1",
-        "AWS_PROFILE": "default"
-      }
-    }
-  }
-}
-```
+
+   **Using Docker:**
+   ```json
+   {
+     "mcp.servers": {
+       "aws-resource-analyzer": {
+         "command": "docker",
+         "args": [
+           "run", "--rm", "-i",
+           "-e", "AWS_ACCESS_KEY_ID",
+           "-e", "AWS_SECRET_ACCESS_KEY",
+           "-e", "AWS_DEFAULT_REGION",
+           "aws-mcp-server"
+         ],
+         "env": {
+           "AWS_ACCESS_KEY_ID": "your_access_key",
+           "AWS_SECRET_ACCESS_KEY": "your_secret_key",
+           "AWS_DEFAULT_REGION": "us-east-1"
+         }
+       }
+     }
+   }
+   ```
+
+   **Using local Python:**
+   ```json
+   {
+     "mcp.servers": {
+       "aws-resource-analyzer": {
+         "command": "python",
+         "args": ["/absolute/path/to/aws-analysis-mcp-server/aws_analyzer.py"],
+         "env": {
+           "AWS_DEFAULT_REGION": "us-east-1",
+           "AWS_PROFILE": "default"
+         }
+       }
+     }
+   }
+   ```
 
 3. **Restart VS Code**
 
@@ -366,6 +452,24 @@ The MCP server requires the following AWS permissions:
 
 ### Debug Commands
 
+**Docker:**
+```bash
+# Verify the image was built
+docker images aws-mcp-server
+
+# Test AWS credentials inside the container
+docker run --rm \
+  -e AWS_ACCESS_KEY_ID=your_access_key \
+  -e AWS_SECRET_ACCESS_KEY=your_secret_key \
+  -e AWS_DEFAULT_REGION=us-east-1 \
+  --entrypoint python aws-mcp-server \
+  -c "import boto3; print(boto3.client('sts').get_caller_identity())"
+
+# View container logs
+docker logs $(docker ps -lq)
+```
+
+**Local Python:**
 ```bash
 # Test AWS connectivity
 aws sts get-caller-identity
